@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>اختبار ديناميكي</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  label { font-weight: bold; }
+  select, input { margin-bottom: 10px; }
+  hr { margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<h2>اختر إعدادات الاختبار</h2>
+<form id="quizForm">
+  <label>الوحدة:</label><br>
+  <select id="unitSelect" multiple></select><br>
+
+  <label>الجزء:</label><br>
+  <select id="partSelect" multiple></select><br>
+
+  <label>نوع السؤال:</label><br>
+  <select id="typeSelect">
+    <option value="">أي نوع</option>
+    <option value="Multiple Choice">اختيار من متعدد</option>
+    <option value="True/False">صح أو خطأ</option>
+  </select><br>
+
+  <label>عدد الأسئلة:</label><br>
+  <input type="number" id="numQuestions" value="5" min="1"><br><br>
+
+  <button type="submit">ابدأ الاختبار</button>
+</form>
+
+<h2>الأسئلة:</h2>
+<div id="questionsContainer"></div>
+
+<script>
+// ================== البيانات المدمجة ==================
+const questions = [
+  {ID:1, Code:"Q001", Unit:"Unit 1", Part:"Part A", Type:"Multiple Choice", Question:"ما هي عاصمة فرنسا؟", Option1:"باريس", Option2:"لندن", Option3:"برلين", Option4:"روما", CorrectAnswer:"Option1", Score:1},
+  {ID:2, Code:"Q002", Unit:"Unit 1", Part:"Part B", Type:"True/False", Question:"السماء زرقاء.", Option1:"صح", Option2:"خطأ", Option3:"", Option4:"", CorrectAnswer:"Option1", Score:1},
+  {ID:3, Code:"Q003", Unit:"Unit 2", Part:"Part A", Type:"Multiple Choice", Question:"كم عدد أيام الأسبوع؟", Option1:"5", Option2:"6", Option3:"7", Option4:"8", CorrectAnswer:"Option3", Score:1},
+  {ID:4, Code:"Q004", Unit:"Unit 2", Part:"Part B", Type:"True/False", Question:"الماء يغلي عند 100 درجة مئوية.", Option1:"صح", Option2:"خطأ", Option3:"", Option4:"", CorrectAnswer:"Option1", Score:1}
+];
+// ======================================================
+
+// تعبئة الوحدات والأجزاء
+const unitSelect = document.getElementById('unitSelect');
+const partSelect = document.getElementById('partSelect');
+
+const units = [...new Set(questions.map(q => q.Unit))];
+units.forEach(u => {
+  const opt = document.createElement('option');
+  opt.value = u; opt.textContent = u;
+  unitSelect.appendChild(opt);
+});
+
+const parts = [...new Set(questions.map(q => q.Part))];
+parts.forEach(p => {
+  const opt = document.createElement('option');
+  opt.value = p; opt.textContent = p;
+  partSelect.appendChild(opt);
+});
+
+// عند إرسال الفورم
+document.getElementById('quizForm').addEventListener('submit', function(e){
+  e.preventDefault();
+
+  const selectedUnits = Array.from(unitSelect.selectedOptions).map(o=>o.value);
+  const selectedParts = Array.from(partSelect.selectedOptions).map(o=>o.value);
+  const selectedType = document.getElementById('typeSelect').value;
+  const numQuestions = parseInt(document.getElementById('numQuestions').value);
+
+  let filtered = questions.filter(q =>
+    (selectedUnits.length===0 || selectedUnits.includes(q.Unit)) &&
+    (selectedParts.length===0 || selectedParts.includes(q.Part)) &&
+    (selectedType==="" || q.Type===selectedType)
+  );
+
+  filtered = filtered.slice(0, numQuestions);
+
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = "";
+  filtered.forEach((q, index)=>{
+    const div = document.createElement('div');
+    div.innerHTML = `<p>${index+1}. ${q.Question}</p>
+      ${q.Type==="Multiple Choice" ? `
+      <input type="radio" name="q${q.ID}" value="Option1">${q.Option1}<br>
+      <input type="radio" name="q${q.ID}" value="Option2">${q.Option2}<br>
+      <input type="radio" name="q${q.ID}" value="Option3">${q.Option3}<br>
+      <input type="radio" name="q${q.ID}" value="Option4">${q.Option4}<br>` : `
+      <input type="radio" name="q${q.ID}" value="Option1">${q.Option1}<br>
+      <input type="radio" name="q${q.ID}" value="Option2">${q.Option2}<br>`}
+      <hr>`;
+    container.appendChild(div);
+  });
+});
+</script>
+
+</body>
+</html>
